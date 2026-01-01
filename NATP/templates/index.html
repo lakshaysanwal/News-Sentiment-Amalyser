@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>News Sentiment Analyzer</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+  <style>
+    body {
+      background-color: #121212;
+      color: #e0e0e0;
+      font-family: 'Times New Roman', serif;
+    }
+    h1 {
+      color: #00ffe1;
+    }
+    h3 {
+      font-weight: bold;
+    }
+    .heading-linechart { color: #fbceb1 ; }
+    .heading-piechart { color: #ff9999 ; }
+    .heading-trending { color: #987456 ; }
+    .heading-headlines { color: #ab4e52 ; }
+    .badge-positive { background-color: #00c853; }
+    .badge-neutral { background-color: #eee600  ; color: #000; }
+    .badge-negative { background-color: #c32148; }
+    .headline-box {
+      background-color: #1e1e1e;
+      border: 1px solid #2c2c2c;
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body class="container py-4">
+  <h1 class="mb-4 text-center">📰 News Sentiment Analyzer & Trend Predictor</h1>
+
+  <div class="mb-5">
+    <h3 class="heading-linechart">📈 Line Chart: Keyword Occurrence Over the Week</h3>
+    <div id="lineChart" style="height: 400px;"></div>
+  </div>
+
+  <div class="mb-5">
+    <h3 class="heading-piechart">📊 Pie Chart: Sentiment Distribution</h3>
+    <div>{{ pie_div|safe }}</div>
+  </div>
+
+  <div class="mb-5">
+    <h3 class="heading-trending">🔥 Trending Keywords & Sentiment</h3>
+    <table class="table table-dark table-striped">
+      <thead>
+        <tr>
+          <th>Keyword</th>
+          <th>Dominant Sentiment</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in trending_keywords %}
+        <tr>
+          <td>{{ item.word }}</td>
+          <td>
+            {% if item.sentiment == 'Positive' %}
+              <span class="badge badge-positive">Positive 😊</span>
+            {% elif item.sentiment == 'Negative' %}
+              <span class="badge badge-negative">Negative 😠</span>
+            {% else %}
+              <span class="badge badge-neutral">Neutral 😐</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="mb-5">
+    <h3 class="heading-headlines">📰 Headlines with Sentiment</h3>
+    {% for item in headline_sentiments %}
+      <div class="headline-box">
+        {{ item.headline }}
+        {% if item.sentiment == 'Positive' %}
+          <span class="badge badge-positive float-end"> Positive</span>
+        {% elif item.sentiment == 'Negative' %}
+          <span class="badge badge-negative float-end"> Negative</span>
+        {% else %}
+          <span class="badge badge-neutral float-end"> Neutral</span>
+        {% endif %}
+      </div>
+    {% endfor %}
+  </div>
+
+  <script>
+    const timeline = {{ timeline | tojson }};
+    const trends = {{ line_trends | tojson }};
+
+    const traces = trends.map(topic => {
+      return {
+        x: timeline,
+        y: topic.counts,
+        type: 'scatter',
+        mode: 'lines+markers',
+        name: topic.keyword,
+        hovertemplate: `<b>Keyword:</b> ${topic.keyword}<br><b>Day:</b> %{x}<br><b>Mentions:</b> %{y}<extra></extra>`
+      }
+    });
+
+    Plotly.newPlot('lineChart', traces, {
+      paper_bgcolor: '#121212',
+      plot_bgcolor: '#121212',
+      font: { color: '#e0e0e0', family: 'Times New Roman' },
+      xaxis: {
+        title: {
+          text: ' Timeline (e.g., Day 1 to Day 7)',
+          font: {
+            family: 'Times New Roman',
+            size: 16,
+            color: '#00ffe1'
+          }
+        },
+        tickangle: -45
+      },
+      yaxis: {
+        title: {
+          text: ' Frequency of Mentions',
+          font: {
+            family: 'Times New Roman',
+            size: 16,
+            color: '#00ff88'
+          }
+        }
+      },
+      legend: {
+        title: {
+          text: '📰 Trending Keywords',
+          font: {
+            family: 'Times New Roman',
+            size: 14,
+            color: '#ffa500'
+          }
+        }
+      }
+    });
+  </script>
+</body>
+</html>
